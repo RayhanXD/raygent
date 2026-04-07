@@ -1,8 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Dark-first shell — matches Raygent surfaces (see .impeccable.md) */
+  --background: #09090b;
+  --foreground: #fafafa;
+  color-scheme: dark;
+  /* Custom easing curves — from emil-design-eng skill */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @theme inline {
@@ -12,15 +20,207 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Subtle film grain — breaks flat vector feel without competing with data UI */
+.grain-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  /* Icon names (e.g. search) map via ligatures; reset inherited feature settings from body/fonts */
+  font-feature-settings: "liga" 1;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Backgrounds ─────────────────────────────────────────── */
+
+.whiteboard-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.whiteboard-bg {
+  background-color: #09090b;
+  background-image: radial-gradient(#27272a 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Scale pop — check icon entrance when step completes ─── */
+/* Start from 0.6 (not 0): objects don't appear from nothing  */
+
+@keyframes scale-pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+.animate-scale-pop {
+  animation: scale-pop 0.32s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* ── Panel in — floating context panels (scale + fade, no Y) */
+
+@keyframes panel-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+.animate-panel-in {
+  animation: panel-in 0.18s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)) both;
+}
+
+/* ── Fade slide in — duration badge / small reveals ─────── */
+
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateX(-5px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.animate-fade-slide-in {
+  animation: fade-slide-in 0.28s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)) both;
+}
+
+/* ── Slide up — activity feed entries ────────────────────── */
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s var(--ease-out-quart, cubic-bezier(0.25, 1, 0.5, 1)) both;
+}
+
+/* ── Progress bar shimmer gleam ──────────────────────────── */
+
+@keyframes shimmer-pass {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(500%); }
+}
+
+.progress-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 25%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  animation: shimmer-pass 2.2s var(--ease-in-out-strong, cubic-bezier(0.77, 0, 0.175, 1)) 0.8s infinite;
+}
+
+/* ── Pulse ring — active timeline step indicator ─────────── */
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  75%, 100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  position: relative;
+}
+
+.pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: #6366f1;
+  border-radius: 9999px;
+  z-index: -1;
+  animation: pulse-ring 1.8s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) infinite;
+}
+
+/* ── Entrance animation — hero/landing stagger ───────────── */
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* ── Shimmer — skeleton loader ───────────────────────────── */
+
+@keyframes shimmer {
+  from {
+    background-position: 200% center;
+  }
+  to {
+    background-position: -200% center;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #27272a 0%, #3f3f46 50%, #27272a 100%);
+  background-size: 200% auto;
+  animation: shimmer 1.8s linear infinite;
+}
+
+/* ── Reduced motion ──────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-scale-pop,
+  .animate-fade-slide-in,
+  .animate-slide-up,
+  .animate-panel-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .pulse-ring::before {
+    animation: none;
+    opacity: 0.35;
+    transform: scale(1.5);
+  }
+
+  .shimmer,
+  .progress-shimmer::after {
+    animation: none;
+  }
+
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,65 +1,133 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowForwardIcon } from "@/components/icons/ArrowForwardIcon";
+import { RaygentHeader } from "@/components/RaygentHeader";
 
 export default function Home() {
+  const router = useRouter();
+  const [repoUrl, setRepoUrl] = useState("");
+
+  function handleAnalyze() {
+    const url = repoUrl.trim();
+    if (!url) return;
+    router.push(`/analyze?repoUrl=${encodeURIComponent(url)}`);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="relative min-h-dvh bg-[#09090b] text-[#fafafa] selection:bg-indigo-500/30 whiteboard-dots">
+      <div className="grain-overlay" aria-hidden />
+      <RaygentHeader
+        variant="home"
+        signInCallbackUrl={
+          repoUrl.trim()
+            ? `/analyze?repoUrl=${encodeURIComponent(repoUrl.trim())}`
+            : "/"
+        }
+      />
+
+      <main
+        id="main-content"
+        className="flex min-h-dvh flex-col justify-center px-6 pt-[52px] pb-12 md:px-12 lg:px-16"
+      >
+        <div className="mx-auto w-full max-w-[520px] md:ml-[min(10vw,5rem)] md:mr-auto lg:ml-[min(12vw,8rem)]">
+
+          {/* Hero — left-weighted for scan line; avoids centered “template” layout */}
+          <div
+            className="animate-fade-up mb-10 flex flex-col items-start"
+            style={{ animationDelay: "0ms" }}
+          >
+            {/* Brand mark */}
+            <div className="mb-6 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-zinc-500">
+                Raygent
+              </span>
+            </div>
+
+            {/* Value proposition — the real hero */}
+            <h1
+              className="text-pretty text-left text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] text-zinc-50 md:text-[2.5rem]"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              See the agent system
+              <br />
+              <span className="text-zinc-400">inside any GitHub repo.</span>
+            </h1>
+            <p className="mt-4 max-w-[42ch] text-left text-[13px] leading-relaxed text-zinc-500">
+              Paste a URL. Raygent maps the multi-agent architecture in seconds.
+            </p>
+          </div>
+
+          {/* Input + CTA */}
+          <div
+            className="animate-fade-up w-full"
+            style={{ animationDelay: "70ms" }}
+          >
+            <div className="relative">
+              <input
+                className="w-full rounded-xl border border-[#27272a] bg-[#18181b] px-4 py-3.5 pr-12 text-sm text-[#fafafa] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#3f3f46] focus:border-indigo-500/40 focus:ring-2 focus:ring-indigo-500/10"
+                placeholder="https://github.com/owner/repo"
+                type="url"
+                value={repoUrl}
+                onChange={(e) => setRepoUrl(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAnalyze()}
+                autoComplete="url"
+                spellCheck={false}
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={handleAnalyze}
+                disabled={!repoUrl.trim()}
+                aria-label="Analyze repository"
+                className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center rounded-lg bg-zinc-100 p-1.5 text-zinc-900 transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.94] disabled:pointer-events-none disabled:opacity-40"
+                style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
+              >
+                <ArrowForwardIcon className="h-4 w-4 shrink-0" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAnalyze}
+              disabled={!repoUrl.trim()}
+              className="group mt-3 w-full rounded-xl bg-indigo-500 py-2.5 text-sm font-medium text-white shadow-lg shadow-indigo-500/15 transition-[background-color,box-shadow,transform] duration-200 hover:bg-indigo-400 hover:shadow-indigo-500/25 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
             >
-              Learning
-            </a>{" "}
-            center.
+              Analyze repo
+            </button>
+          </div>
+
+          {/* Hint */}
+          <p
+            className="animate-fade-up mt-4 text-[11px] text-zinc-600"
+            style={{ animationDelay: "130ms" }}
+          >
+            Public repos · no sign-in required.{" "}
+            <span className="text-zinc-500">Private repos need GitHub auth.</span>
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+          <footer
+            className="animate-fade-up mt-14 flex flex-wrap gap-x-4 gap-y-1 border-t border-[#27272a]/80 pt-8 text-[11px] text-zinc-600"
+            style={{ animationDelay: "180ms" }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Link href="/privacy" className="transition-colors duration-150 hover:text-zinc-400">
+              Privacy
+            </Link>
+            <Link href="/terms" className="transition-colors duration-150 hover:text-zinc-400">
+              Terms
+            </Link>
+          </footer>
         </div>
       </main>
+
+      {/* Single accent wash — indigo only (no secondary violet) */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
+        <div className="absolute left-[5%] top-[15%] h-[min(420px,55vh)] w-[min(420px,70vw)] rounded-full bg-indigo-500/[0.06] blur-[100px]" />
+        <div className="absolute bottom-[10%] right-[5%] h-[min(320px,45vh)] w-[min(320px,55vw)] rounded-full bg-indigo-600/[0.04] blur-[90px]" />
+      </div>
     </div>
   );
 }
