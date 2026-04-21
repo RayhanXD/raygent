@@ -225,7 +225,7 @@ export default function TestLabPage() {
             <label className="block text-xs font-medium text-zinc-500">
               Public repo URL
               <input
-                className="mt-1.5 w-full rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2.5 text-sm text-zinc-100 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-600 focus:border-indigo-500/40 focus:ring-2 focus:ring-indigo-500/10"
+                className="mt-1.5 w-full rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2.5 text-sm text-zinc-100 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-600 focus:border-amber-500/40 focus:ring-2 focus:ring-amber-500/10"
                 value={repoUrl}
                 onChange={(e) => setRepoUrl(e.target.value)}
                 placeholder="https://github.com/owner/repo"
@@ -236,7 +236,7 @@ export default function TestLabPage() {
                 type="button"
                 disabled={busy || status === "loading"}
                 onClick={() => void runAnalyze()}
-                className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white shadow-md shadow-indigo-500/15 transition-[background-color,transform] duration-150 hover:bg-indigo-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-md shadow-amber-500/15 transition-[background-color,transform] duration-150 hover:bg-amber-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
               >
                 {status === "loading"
                   ? "Loading session…"
@@ -308,7 +308,7 @@ export default function TestLabPage() {
           </p>
           <div className="mt-4 space-y-3">
             <textarea
-              className="min-h-[88px] w-full rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2.5 text-sm text-zinc-100 outline-none transition-[border-color,box-shadow] duration-200 focus:border-indigo-500/40 focus:ring-2 focus:ring-indigo-500/10"
+              className="min-h-[88px] w-full rounded-lg border border-[#27272a] bg-[#09090b] px-3 py-2.5 text-sm text-zinc-100 outline-none transition-[border-color,box-shadow] duration-200 focus:border-amber-500/40 focus:ring-2 focus:ring-amber-500/10"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
             />
@@ -316,7 +316,7 @@ export default function TestLabPage() {
               type="button"
               disabled={chatBusy || !graph}
               onClick={() => void runChat()}
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-sm font-medium text-white shadow-md shadow-indigo-500/15 transition-[background-color,transform] duration-150 hover:bg-indigo-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-md shadow-amber-500/15 transition-[background-color,transform] duration-150 hover:bg-amber-400 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
               {chatBusy ? "Streaming…" : "Send"}
             </button>

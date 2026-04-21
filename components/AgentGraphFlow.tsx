@@ -3,8 +3,10 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useState,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { createPortal } from "react-dom";
@@ -241,7 +243,7 @@ function longestPathGlobal(
       back.set(id, bestP);
     }
   }
-  let end = [...ids].reduce((a, b) =>
+  const end = [...ids].reduce((a, b) =>
     (len.get(b) ?? 0) > (len.get(a) ?? 0) ? b : a
   );
   const path: string[] = [];
@@ -793,13 +795,20 @@ type AgentGraphFlowProps = {
   /** When set, highlights the node and reports clicks to the parent (e.g. chat context). */
   selectedAgentNodeId?: string | null;
   onAgentNodeFocus?: (agentNodeId: string | null) => void;
+  /**
+   * Use flex height from the parent panel instead of viewport-based `82vh`.
+   * Required for /analyze so the canvas does not extend below the column (black band).
+   */
+  fillParent?: boolean;
 };
 
 export function AgentGraphFlow({
   graph,
   selectedAgentNodeId = null,
   onAgentNodeFocus,
+  fillParent = false,
 }: AgentGraphFlowProps) {
+  const viewLabelId = useId();
   const [viewMode, setViewMode] = useState<GraphViewMode>("agentic");
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
@@ -874,37 +883,53 @@ export function AgentGraphFlow({
     );
   }
 
+  const canvasFrameClass = fillParent
+    ? "relative min-h-0 flex-1 overflow-hidden rounded-xl border border-zinc-700 bg-[#1a1a1a] shadow-inner"
+    : "relative h-[min(82vh,980px)] min-h-[560px] w-full overflow-hidden rounded-xl border border-zinc-700 bg-[#1a1a1a] shadow-inner";
+
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      className={
+        fillParent
+          ? "flex h-full min-h-0 flex-col gap-3 font-sans"
+          : "flex flex-col gap-3 font-sans"
+      }
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400" id={viewLabelId}>
           View
         </span>
-        <div className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 dark:border-zinc-700 dark:bg-zinc-900">
+        <div
+          className="inline-flex rounded-lg border border-zinc-200 bg-zinc-100 p-0.5 dark:border-zinc-700 dark:bg-zinc-900"
+          role="group"
+          aria-labelledby={viewLabelId}
+        >
           <button
             type="button"
+            aria-pressed={viewMode === "agentic"}
             onClick={() => {
               setContextMenu(null);
               setViewMode("agentic");
             }}
-            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber-500/55 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-100 dark:focus-visible:ring-offset-zinc-900 ${
               viewMode === "agentic"
                 ? "bg-white text-zinc-900 shadow dark:bg-zinc-800 dark:text-zinc-50"
-                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400"
+                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
           >
             Per-agent
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === "full"}
             onClick={() => {
               setContextMenu(null);
               setViewMode("full");
             }}
-            className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+            className={`rounded-md px-3 py-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-amber-500/55 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-100 dark:focus-visible:ring-offset-zinc-900 ${
               viewMode === "full"
                 ? "bg-white text-zinc-900 shadow dark:bg-zinc-800 dark:text-zinc-50"
-                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400"
+                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
             }`}
           >
             System flow
@@ -922,7 +947,7 @@ export function AgentGraphFlow({
           instead.
         </p>
       )}
-      <div className="relative h-[min(82vh,980px)] min-h-[560px] w-full overflow-hidden rounded-xl border border-zinc-700 bg-[#1a1a1a] shadow-inner">
+      <div className={canvasFrameClass}>
         <div className="dark h-full min-h-0 rounded-xl">
           <ReactFlow
             key={viewMode}
@@ -948,7 +973,12 @@ export function AgentGraphFlow({
             maxZoom={1.6}
             defaultEdgeOptions={{ type: "smoothstep", interactionWidth: 18 }}
             proOptions={{ hideAttribution: true }}
-            className="rounded-xl"
+            className="h-full min-h-0 w-full rounded-xl"
+            style={
+              {
+                "--xy-background-color": "#1a1a1a",
+              } as CSSProperties
+            }
           >
             <Background gap={22} size={1} color="#3f3f46" className="opacity-50" />
             <Panel position="bottom-left" className="m-2 max-w-[210px]">

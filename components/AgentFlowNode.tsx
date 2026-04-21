@@ -36,7 +36,7 @@ export function AgentFlowNode({ data, selected }: NodeProps<AgentFlowRfNode>) {
   const tc = typeClasses[data.nodeType] ?? typeClasses.agent;
 
   const ringClass = selected
-    ? "ring-2 ring-violet-400/90 ring-offset-2 ring-offset-[#09090b]"
+    ? "ring-2 ring-amber-400/90 ring-offset-2 ring-offset-[#09090b]"
     : data.isEntry
       ? "ring-2 ring-emerald-400 ring-offset-1 ring-offset-[#09090b]"
       : data.isTerminal

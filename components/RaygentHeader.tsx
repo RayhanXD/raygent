@@ -43,11 +43,13 @@ export function RaygentHeader({
   const [lastRepo, setLastRepo] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      setLastRepo(sessionStorage.getItem(RAYGENT_LAST_REPO_KEY));
-    } catch {
-      /* ignore */
-    }
+    queueMicrotask(() => {
+      try {
+        setLastRepo(sessionStorage.getItem(RAYGENT_LAST_REPO_KEY));
+      } catch {
+        /* ignore */
+      }
+    });
   }, []);
 
   const handleHomeReAnalyze = () => {
@@ -72,12 +74,79 @@ export function RaygentHeader({
       ? !lastRepo?.trim()
       : (reAnalyzeDisabled ?? false);
 
+  const easeFluid = "cubic-bezier(0.32, 0.72, 0, 1)";
+
+  /* Floating glass island — home only; avoids edge-to-edge chrome (high-end shell) */
+  if (variant === "home") {
+    return (
+      <header className="pointer-events-none fixed top-6 right-0 left-0 z-50 flex justify-center px-4">
+        <div
+          className="pointer-events-auto flex w-full max-w-[min(100%,720px)] items-center justify-between gap-3 rounded-full border border-white/[0.07] py-2 pr-2 pl-5 shadow-[0_8px_40px_-18px_rgba(0,0,0,0.75),inset_0_-1px_0_0_rgba(217,119,6,0.06)] backdrop-blur-xl"
+          style={{
+            background: "linear-gradient(180deg, rgba(14,14,16,0.88) 0%, rgba(8,8,10,0.92) 100%)",
+          }}
+        >
+          <Link
+            href="/"
+            className="shrink-0 text-[1.05rem] font-semibold tracking-tight text-zinc-50 transition-opacity duration-500 hover:opacity-90"
+            style={{ transitionTimingFunction: easeFluid }}
+          >
+            Raygent
+            <span className="ml-0.5 inline-block h-1 w-1 translate-y-[-2px] rounded-full bg-amber-500 align-middle" />
+          </Link>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {status === "loading" && (
+              <span className="hidden text-[11px] text-zinc-500 sm:inline">Session…</span>
+            )}
+            {status === "authenticated" && (
+              <>
+                <span
+                  className="hidden max-w-[100px] truncate text-[11px] text-zinc-500 lg:inline"
+                  title={session?.user?.email ?? session?.user?.name ?? ""}
+                >
+                  {session?.user?.name ?? session?.user?.email ?? ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void signOut({ callbackUrl: "/" })}
+                  className="rounded-full px-3 py-2 text-[11px] font-medium text-zinc-400 ring-1 ring-white/[0.08] transition-[color,background-color,transform] duration-500 hover:bg-white/[0.06] hover:text-zinc-200 active:scale-[0.97]"
+                  style={{ transitionTimingFunction: easeFluid }}
+                >
+                  Sign out
+                </button>
+              </>
+            )}
+            {status === "unauthenticated" && (
+              <button
+                type="button"
+                onClick={handleSignIn}
+                className="rounded-full bg-amber-600 px-4 py-2 text-[11px] font-semibold text-white ring-1 ring-amber-500/20 transition-[background-color,transform] duration-300 hover:bg-amber-500 active:scale-[0.97]"
+                style={{ transitionTimingFunction: easeFluid }}
+              >
+                Sign in with GitHub
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => reAnalyzeHandler?.()}
+              disabled={reAnalyzeDisabledFinal || busy}
+              className="hidden items-center rounded-full bg-zinc-100 px-4 py-2 text-[12px] font-medium text-[#050505] transition-[background-color,transform] duration-500 hover:bg-white active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 sm:flex"
+              style={{ transitionTimingFunction: easeFluid }}
+            >
+              Re-analyze
+            </button>
+          </div>
+        </div>
+      </header>
+    );
+  }
+
   return (
     <header className="fixed top-0 right-0 left-0 z-50 flex h-[52px] items-center justify-between border-b border-[#27272a] bg-[#09090b]/80 px-6 backdrop-blur-xl">
       <div className="flex min-w-0 flex-1 items-center gap-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center text-xl font-semibold tracking-tighter text-zinc-50 after:ml-0.5 after:h-1 after:w-1 after:rounded-full after:bg-indigo-500 after:content-['']"
+          className="flex shrink-0 items-center text-xl font-semibold tracking-tighter text-zinc-50 after:ml-0.5 after:h-1 after:w-1 after:rounded-full after:bg-amber-500 after:content-['']"
         >
           Raygent
         </Link>
@@ -158,7 +227,7 @@ export function RaygentHeader({
           <button
             type="button"
             onClick={handleSignIn}
-            className="rounded-full border border-indigo-500/30 bg-indigo-950/30 px-3 py-1.5 text-xs font-medium text-indigo-300 transition-[background-color,border-color,transform] duration-150 hover:border-indigo-500/50 hover:bg-indigo-900/40 active:scale-[0.97]"
+            className="rounded-full border border-amber-500/30 bg-amber-950/30 px-3 py-1.5 text-xs font-medium text-amber-300 transition-[background-color,border-color,transform] duration-150 hover:border-amber-500/50 hover:bg-amber-900/40 active:scale-[0.97]"
           >
             Sign in with GitHub
           </button>

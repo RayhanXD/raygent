@@ -115,7 +115,7 @@ export function AgentNodeContextPanel({
           type="button"
           onClick={onClose}
           aria-label="Close panel"
-          className="shrink-0 rounded-md px-2 py-1 text-xs text-zinc-500 transition-[background-color,color] duration-150 hover:bg-[#27272a] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+          className="shrink-0 rounded-md px-2 py-1 text-xs text-zinc-500 transition-[background-color,color] duration-150 hover:bg-[#27272a] hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
         >
           esc
         </button>

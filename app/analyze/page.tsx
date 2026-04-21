@@ -3,6 +3,14 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { AgentGraphFlow } from "@/components/AgentGraphFlow";
+import { AnalysisProgressPanel } from "@/components/AnalysisProgressPanel";
+import { ArrowForwardIcon } from "@/components/icons/ArrowForwardIcon";
+import { RaygentHeader } from "@/components/RaygentHeader";
+import { useAnalysisStream } from "@/hooks/useAnalysisStream";
+import { ANALYSIS_STEP_LABELS } from "@/lib/analysis-steps";
+import { RAYGENT_LAST_REPO_KEY } from "@/lib/raygent-storage";
+import type { AgentGraph, ChatMessage, SSEEvent } from "@/lib/types";
 
 // ---------------------------------------------------------------------------
 // GFM renderer — block-level pass then inline-level pass
@@ -112,7 +120,7 @@ function renderMarkdown(text: string): ReactNode {
       blocks.push(
         <blockquote
           key={bk++}
-          className="my-2 border-l-2 border-indigo-500/40 pl-3 text-[12px] leading-relaxed text-zinc-400"
+          className="my-2 border-l-2 border-amber-500/40 pl-3 text-[12px] leading-relaxed text-zinc-400"
         >
           {quoteLines.map((l, j) => (
             <p key={j}>{renderInline(l)}</p>
@@ -181,14 +189,6 @@ function renderMarkdown(text: string): ReactNode {
 
   return <div className="space-y-1.5">{blocks}</div>;
 }
-import { AgentGraphFlow } from "@/components/AgentGraphFlow";
-import { AnalysisProgressPanel } from "@/components/AnalysisProgressPanel";
-import { ArrowForwardIcon } from "@/components/icons/ArrowForwardIcon";
-import { RaygentHeader } from "@/components/RaygentHeader";
-import { useAnalysisStream } from "@/hooks/useAnalysisStream";
-import { ANALYSIS_STEP_LABELS } from "@/lib/analysis-steps";
-import { RAYGENT_LAST_REPO_KEY } from "@/lib/raygent-storage";
-import type { AgentGraph, ChatMessage, SSEEvent } from "@/lib/types";
 
 export default function AnalyzePage() {
   return (
@@ -260,6 +260,18 @@ function AnalyzeContent() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const prevHtml = html.style.overflow;
+    const prevBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
+  }, []);
 
   const sendChat = useCallback(async () => {
     const message = chatInput.trim();
@@ -355,7 +367,7 @@ function AnalyzeContent() {
       : null;
 
   return (
-    <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-[#09090b] text-[#f4f4f5] selection:bg-indigo-500/30">
+    <div className="fixed inset-0 z-0 flex h-dvh max-h-dvh flex-col overflow-hidden overscroll-none bg-[#09090b] text-zinc-100 selection:bg-amber-500/22">
       <RaygentHeader
         variant="analyze"
         repoUrl={repoUrl}
@@ -376,7 +388,7 @@ function AnalyzeContent() {
       />
 
       <main id="main-content" className="flex min-h-0 flex-1 pt-[52px]">
-        <aside className="relative z-10 flex w-[30%] min-w-[320px] flex-col border-r border-[#27272a] bg-[#18181b]">
+        <aside className="relative z-10 flex min-h-0 w-[30%] min-w-[320px] flex-col border-r border-[#27272a] bg-[#18181b]">
           <div className="border-b border-[#27272a] px-5 py-4">
             <div className="flex items-start justify-between gap-2">
               <h2 className="min-w-0 truncate text-sm font-semibold tracking-tight text-zinc-100">
@@ -396,16 +408,16 @@ function AnalyzeContent() {
               </div>
             )}
             {selectedLabel && (
-              <div className="animate-panel-in mt-2.5 flex items-center justify-between rounded-lg border border-indigo-500/20 bg-indigo-500/8 px-3 py-2">
+              <div className="animate-panel-in mt-2.5 flex items-center justify-between rounded-lg border border-zinc-600/50 bg-zinc-900/70 px-3 py-2">
                 <div className="flex min-w-0 items-center gap-2">
-                  <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                  <div className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
                   <span className="truncate text-xs text-zinc-300">
                     Focus: <span className="font-medium">{selectedLabel}</span>
                   </span>
                 </div>
                 <button
                   type="button"
-                  className="ml-2 shrink-0 text-[11px] text-zinc-500 transition-colors duration-150 hover:text-zinc-300"
+                  className="ml-2 shrink-0 rounded-md text-[11px] text-zinc-500 outline-none transition-colors duration-150 hover:text-zinc-300 focus-visible:ring-2 focus-visible:ring-amber-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#18181b]"
                   onClick={() => setSelectedNodeId(null)}
                 >
                   Clear
@@ -421,7 +433,10 @@ function AnalyzeContent() {
 
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {error && (
-              <div className="animate-slide-up rounded-xl border border-red-800/50 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+              <div
+                role="alert"
+                className="animate-slide-up rounded-xl border border-red-800/50 bg-red-950/30 px-4 py-3 text-sm text-red-300"
+              >
                 {error}
               </div>
             )}
@@ -437,8 +452,8 @@ function AnalyzeContent() {
 
             {busy && !graph && (
               <div className="animate-slide-up flex gap-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-indigo-500/20 bg-indigo-900/30">
-                  <span className="material-symbols-outlined text-[16px] text-indigo-400">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-zinc-600/60 bg-zinc-900">
+                  <span className="material-symbols-outlined text-[16px] text-zinc-400">
                     smart_toy
                   </span>
                 </div>
@@ -458,8 +473,8 @@ function AnalyzeContent() {
             {chatMessages.map((msg, i) =>
               msg.role === "assistant" ? (
                 <div key={i} className="animate-slide-up flex gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-indigo-500/20 bg-indigo-900/30">
-                    <span className="material-symbols-outlined text-[16px] text-indigo-400">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-zinc-600/60 bg-zinc-900">
+                    <span className="material-symbols-outlined text-[16px] text-zinc-400">
                       smart_toy
                     </span>
                   </div>
@@ -469,15 +484,18 @@ function AnalyzeContent() {
                 </div>
               ) : (
                 <div key={i} className="animate-slide-up flex justify-end gap-3">
-                  <div className="max-w-[80%] rounded-2xl rounded-tr-none bg-indigo-600 px-4 py-3 shadow-md shadow-indigo-900/30">
-                    <p className="text-sm leading-relaxed text-white/95">{msg.content}</p>
+                  <div className="max-w-[80%] rounded-2xl rounded-tr-none border border-zinc-600/40 bg-zinc-200 px-4 py-3">
+                    <p className="text-sm leading-relaxed text-zinc-900">{msg.content}</p>
                   </div>
                 </div>
               )
             )}
 
             {chatError && (
-              <div className="rounded-xl border border-red-800/50 bg-red-950/30 px-4 py-3 text-sm text-red-300">
+              <div
+                role="alert"
+                className="animate-slide-up rounded-xl border border-red-800/50 bg-red-950/30 px-4 py-3 text-sm text-red-300"
+              >
                 {chatError}
               </div>
             )}
@@ -488,11 +506,12 @@ function AnalyzeContent() {
           <div className="border-t border-[#27272a] bg-[#18181b] p-4">
             <div className="relative flex items-center">
               <input
-                className="w-full rounded-xl border border-[#27272a] bg-[#09090b] px-4 py-2.5 pr-12 text-sm text-zinc-200 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-600 focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/15 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl border border-[#27272a] bg-[#09090b] px-4 py-2.5 pr-12 text-sm text-zinc-200 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-zinc-600 focus:border-amber-500/45 focus:ring-2 focus:ring-amber-500/12 disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder={graph ? "Ask about the architecture…" : "Run analysis first…"}
                 type="text"
                 value={chatInput}
                 disabled={!graph || chatBusy}
+                aria-label={graph ? "Message about the architecture" : "Chat disabled until analysis completes"}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && void sendChat()}
               />
@@ -501,7 +520,7 @@ function AnalyzeContent() {
                 onClick={() => void sendChat()}
                 disabled={!graph || chatBusy || !chatInput.trim()}
                 aria-label="Send message"
-              className="absolute right-2 rounded-lg bg-[#fafafa] p-1.5 text-[#09090b] transition-[background-color,transform] duration-150 hover:bg-zinc-200 active:scale-[0.94] disabled:pointer-events-none disabled:opacity-40"
+                className="absolute right-2 rounded-lg bg-zinc-100 p-1.5 text-zinc-900 outline-none transition-[background-color,transform] duration-200 hover:bg-white focus-visible:ring-2 focus-visible:ring-amber-500/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#18181b] active:scale-[0.94] disabled:pointer-events-none disabled:opacity-40"
               >
                 <ArrowForwardIcon className="h-5 w-5 shrink-0" />
               </button>
@@ -509,9 +528,12 @@ function AnalyzeContent() {
           </div>
         </aside>
 
-        <div className="z-20 w-px cursor-col-resize bg-[#27272a] transition-colors hover:bg-indigo-500/50" />
+        <div
+          className="z-20 w-px shrink-0 bg-[#27272a]"
+          aria-hidden="true"
+        />
 
-        <section className="relative min-w-0 flex-1 overflow-hidden whiteboard-bg">
+        <section className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden overscroll-none whiteboard-bg">
           {!graph && !busy && !error && (
             <div className="animate-fade-up absolute inset-0 flex flex-col items-center justify-center gap-3">
               <span className="material-symbols-outlined text-[32px] text-zinc-800">account_tree</span>
@@ -530,8 +552,9 @@ function AnalyzeContent() {
           )}
 
           {graph && (
-            <div className="h-full overflow-auto p-4">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4">
               <AgentGraphFlow
+                fillParent
                 graph={graph}
                 selectedAgentNodeId={selectedNodeId}
                 onAgentNodeFocus={setSelectedNodeId}

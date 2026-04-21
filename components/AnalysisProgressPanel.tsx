@@ -40,12 +40,11 @@ type Props = {
 
 export function AnalysisProgressPanel({ repoLabel, events, currentStep }: Props) {
   const [elapsed, setElapsed] = useState(0);
-  const startRef = useRef(Date.now());
+  const startRef = useRef(0);
   const pct = analysisProgressPercent(events);
 
   useEffect(() => {
     startRef.current = Date.now();
-    setElapsed(0);
     const id = setInterval(() => {
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000));
     }, 1000);
@@ -94,7 +93,7 @@ export function AnalysisProgressPanel({ repoLabel, events, currentStep }: Props)
         <div className="animate-fade-up" style={{ animationDelay: "0ms" }}>
           <div className="mb-2.5 flex items-center gap-2">
             {!isDone && !isError && (
-              <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500" />
+              <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
             )}
             {isDone && (
               <span
@@ -207,7 +206,7 @@ export function AnalysisProgressPanel({ repoLabel, events, currentStep }: Props)
       <section className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#09090b] p-8">
         {/* Ambient glow */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500/4 blur-[90px]" />
+          <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-500/[0.06] blur-[90px]" />
         </div>
 
         <div className="relative z-10 w-full max-w-[280px]">
@@ -239,7 +238,7 @@ export function AnalysisProgressPanel({ repoLabel, events, currentStep }: Props)
                     {state === "active" && (
                       <div
                         key={`${stepKey}-active`}
-                        className="pulse-ring relative flex h-4 w-4 items-center justify-center rounded-full bg-indigo-500"
+                        className="pulse-ring relative flex h-4 w-4 items-center justify-center rounded-full bg-amber-500"
                       >
                         <div className="h-1.5 w-1.5 rounded-full bg-white" />
                       </div>
@@ -278,7 +277,7 @@ export function AnalysisProgressPanel({ repoLabel, events, currentStep }: Props)
                       {label}
                     </span>
                     {state === "active" && (
-                      <span className="shrink-0 animate-pulse font-mono text-[9px] font-medium uppercase tracking-widest text-indigo-400">
+                      <span className="shrink-0 animate-pulse font-mono text-[9px] font-medium uppercase tracking-widest text-zinc-500">
                         running
                       </span>
                     )}
@@ -301,11 +300,11 @@ export function AnalysisProgressPanel({ repoLabel, events, currentStep }: Props)
             <div className="animate-fade-up mt-6" style={{ animationDelay: `${ANALYSIS_TIMELINE_STEPS.length * 55}ms` }}>
               <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] tracking-widest text-zinc-700 uppercase">
                 <span>Progress</span>
-                <span className="text-indigo-400/80 transition-[content] duration-300">{pct}%</span>
+                <span className="text-zinc-400 transition-[content] duration-300">{pct}%</span>
               </div>
               <div className="h-[3px] w-full overflow-hidden rounded-full bg-zinc-900">
                 <div
-                  className="progress-shimmer h-full rounded-full bg-indigo-500 transition-[width] duration-700"
+                  className="progress-shimmer h-full rounded-full bg-amber-500 transition-[width] duration-700"
                   style={{
                     width: `${pct}%`,
                     transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
